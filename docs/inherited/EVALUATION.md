@@ -78,4 +78,3 @@ The test set has now been used. Any further tuning needs new scenarios (change t
 - [Zep / Graphiti](https://arxiv.org/abs/2501.13956v1): invalidates outdated facts in a temporal knowledge graph
 - [Engram](https://github.com/keggan-std/Engram): decision memory for coding agents over MCP
 - [LongMemEval](https://arxiv.org/abs/2410.10813v2): public benchmark for long-term memory, and a natural next test here
-

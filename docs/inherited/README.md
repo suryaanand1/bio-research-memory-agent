@@ -157,4 +157,3 @@ memory_agent/
 Python · Model Context Protocol · LangGraph · Claude · SQLite · FastEmbed
 
 Built by [Vaibhav Gollapalli](https://github.com/Vaibhav100968).
-

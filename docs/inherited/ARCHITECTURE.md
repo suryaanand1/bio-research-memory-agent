@@ -48,4 +48,3 @@ Retired facts stay in the database for history but are never returned by search.
 | One technology per fact | Facts like "gRPC, replacing REST" mention both options and confuse retrieval |
 | Stakeholder authority | Without it, one wrong guess by an agent misled every later session |
 | Retire instead of delete | Keeps a history of what changed and when |
-
