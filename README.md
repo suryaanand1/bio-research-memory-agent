@@ -128,7 +128,3 @@ The [Tests workflow](.github/workflows/tests.yml) runs the offline suite on Ubun
 - The scripted demo validates infrastructure and reconciliation paths. The separate live held-out experiment evaluates synthetic decision consistency and model-token efficiency, not clinical correctness, general-purpose reasoning, or deployment at scale.
 - Source attribution and contradiction detection depend on model outputs and candidate retrieval. Missed similarities or incorrect judgments can still cause inconsistent memory; a deferred write may omit a valid decision.
 - Exact vector scanning is appropriate for a small store, not a demonstrated large-scale deployment. No patient data, actual EEG processing or literature database search is involved.
-
-## Attribution and contributions
-
-This project adapts Vaibhav's [Memory Agent](https://github.com/Vaibhav100968/memory_agent) architecture with permission. The inherited system includes the four-agent graph, MCP memory service, shared retrieval and software-engineering evaluation framework. Surya Anand’s adaptation adds the biomedical decision profile, synthetic EEG scenarios and retrieval benchmark, reconciliation hardening, and the held-out biomedical evaluation and analysis. The original software-engineering experiments and documentation are [archived separately](docs/inherited/README.md); their results are not biomedical validation.
