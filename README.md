@@ -1,10 +1,14 @@
 # BioResearch Memory Agent
 
-Persistent decision memory for multi-session biomedical research planning.
+**A multi-agent system that retains and reconciles methodological decisions across biomedical research sessions.**
+
+[![Tests](https://github.com/suryaanand1/bio-research-memory-agent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/suryaanand1/bio-research-memory-agent/actions/workflows/tests.yml) [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](requirements.txt)
 
 A seizure-detection study may establish subject-independent validation in one session, change its primary metric in another, and revisit preprocessing weeks later. Independent LLM calls have no inherent record of those decisions. This project explores maintaining a compact, searchable research memory rather than passing the full conversation history to every agent.
 
 The EEG example tracks synthetic decisions about data selection, participant eligibility, validation splits, evaluation metrics and literature inclusion. It is a research-planning prototype, not an EEG analysis or clinical decision system.
+
+**Key result:** On 24 labeled synthetic EEG research queries, semantic retrieval achieved **95.8% Recall@3** (23/24) versus **54.2%** (13/24) for keyword overlap. All three scripted EEG integration sessions and 32 automated tests passed. [Evaluation details](#evaluation).
 
 ## Architecture
 
@@ -86,7 +90,7 @@ python -m eval.eeg_retrieval --out results/eeg_retrieval.json
 python -m scripts.make_eeg_figures
 ```
 
-The demos and benchmark require no API key. An internet connection is needed for the first embedding-model download. The pinned dependencies were tested on macOS; CI is configured to run the offline test suite on Python 3.12.
+The demos and benchmark require no API key. An internet connection is needed for the first embedding-model download. The pinned dependencies were tested on macOS; the offline test suite also passed on GitHub Actions (Ubuntu, Python 3.12).
 
 For an optional live model run, copy `.env.example` to `.env`, set `ANTHROPIC_API_KEY` and, if needed, `AGENT_MODEL`, then run `python -m scripts.eeg_demo --live`. Direct Anthropic access can incur personal API charges. The held-out evaluation used the authorized TAMU Gateway instead; see the protocol for configuration and quota checks. The statistical and figure commands on saved records require no inference.
 
