@@ -56,11 +56,18 @@ class FactStore:
                 for i in order if scores[i] >= min_score]
 
     def supersede(self, old_id: int, new_text: str, session: int = 0) -> int:
-        new_id = self.save(new_text, session)
-        self.db.execute("UPDATE facts SET status='superseded', superseded_by=? WHERE id=?",
-                        (new_id, old_id))
-        self.db.commit()
-        return new_id
+        vec = embed([new_text])[0]
+        # Keep the replacement and retirement in one transaction.
+        with self.db:
+            updated = self.db.execute(
+                "UPDATE facts SET status='superseded' WHERE id=? AND status='active'", (old_id,))
+            if updated.rowcount != 1:
+                raise ValueError(f"Cannot supersede missing or inactive fact {old_id}")
+            cur = self.db.execute(
+                "INSERT INTO facts(text, embedding, session, created_at) VALUES (?,?,?,?)",
+                (new_text, vec.tobytes(), session, time.time()))
+            self.db.execute("UPDATE facts SET superseded_by=? WHERE id=?", (cur.lastrowid, old_id))
+            return cur.lastrowid
 
     def all(self, include_superseded: bool = True) -> list[dict]:
         where = "" if include_superseded else "WHERE status='active'"

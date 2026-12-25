@@ -6,7 +6,7 @@ pipeline_write : extract only durable decisions, then for each one
                  2) if something similar exists, ask an LLM judge: duplicate / contradicts / unrelated
                  3) duplicate -> skip, unrelated -> save,
                     contradicts -> supersede the old fact, but ONLY if the stakeholder said it.
-                    Source authority: an agent's own output can never overwrite a recorded decision,
+                    Source authority: an agent-sourced contradiction cannot replace a recorded decision,
                     otherwise one wrong guess by an agent becomes "truth" for every later session.
 """
 from dataclasses import dataclass, field
@@ -74,6 +74,7 @@ class WriteStats:
     skipped_duplicate: int = 0
     superseded: int = 0
     blocked_agent: int = 0      # agent-sourced contradictions that were refused
+    deferred: int = 0           # missing or invalid comparison; no write
     judge_calls: int = 0
     notes: list = field(default_factory=list)
 
@@ -108,23 +109,46 @@ def pipeline_write(llm, memory, transcript: str, session: int, *,
     resp = llm.create("pipeline", system=judge_prompt, messages=[{"role": "user", "content": "\n\n".join(blocks)}],
                       tools=[JUDGE_TOOL], tool_choice={"type": "tool", "name": "submit_judgements"}, max_tokens=1000)
     got = {}
+    ambiguous = set()
     for b in resp.content:
-        if b.type == "tool_use":
-            for j in b.input.get("judgements", []):
-                got[j.get("new_index")] = j
+        if b.type != "tool_use" or not isinstance(b.input, dict):
+            continue
+        judgments = b.input.get("judgements")
+        if not isinstance(judgments, list):
+            continue
+        for j in judgments:
+            if not isinstance(j, dict):
+                continue
+            i = j.get("new_index")
+            if type(i) is not int or i not in pending:
+                continue
+            if i in got:
+                ambiguous.add(i)
+            got[i] = j
+
+    retired = set()
     for i, (f, valid_ids) in pending.items():
         text = f["text"]
-        j = got.get(i, {"relation": "unrelated"})
+        j = got.get(i, {})
         rel, target = j.get("relation"), j.get("existing_id")
-        if rel == "duplicate":
+        # A missing verdict is not evidence that a candidate is unrelated.
+        if i in ambiguous or rel not in ("duplicate", "contradicts", "unrelated"):
+            st.deferred += 1
+            st.notes.append(f"Candidate {i}: missing, ambiguous or invalid judgment")
+        elif rel in ("duplicate", "contradicts") and (
+            type(target) is not int or target not in valid_ids or target in retired
+        ):
+            st.deferred += 1
+            st.notes.append(f"Candidate {i}: invalid or retired comparison target")
+        elif rel == "duplicate":
             st.skipped_duplicate += 1
         elif rel == "contradicts" and f["source"] != "stakeholder":
             st.blocked_agent += 1
-        elif rel == "contradicts" and target in valid_ids:
+        elif rel == "contradicts":
             memory.call("supersede_fact", old_id=target, new_text=text, session=session)
+            retired.add(target)
             st.superseded += 1
         else:
             memory.call("save_fact", text=text, session=session)
             st.saved += 1
     return st
-

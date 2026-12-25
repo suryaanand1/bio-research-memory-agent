@@ -1,5 +1,6 @@
 """Three synthetic EEG sessions; scripted by default, optionally live Claude calls."""
 import argparse
+import re
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -84,6 +85,11 @@ class ScriptedSession:
                 ]
             elif self.session == 3:
                 judgements = [{"new_index": 0, "relation": "contradicts", "existing_id": find(FACTS[2])}]
+            pending = {int(i) for i in re.findall(r"^NEW #(\d+):", user, re.M)}
+            judgements = [j for j in judgements if j["new_index"] in pending]
+            judged = {j["new_index"] for j in judgements}
+            judgements.extend({"new_index": i, "relation": "unrelated"}
+                              for i in sorted(pending - judged))
             result = {"judgements": judgements}
         else:
             raise ValueError(tool)
@@ -116,9 +122,9 @@ def run_demo(db, live=False):
             all_ok &= design_ok
             print(f"Session {n}: design matches expected={design_ok}; recall calls={runtime.search_calls}")
             print(f"  saved={stats.saved}, duplicate={stats.skipped_duplicate}, "
-                  f"superseded={stats.superseded}, blocked={stats.blocked_agent}")
+                  f"superseded={stats.superseded}, blocked={stats.blocked_agent}, deferred={stats.deferred}")
             if not live:
-                assert design_ok and runtime.search_calls == 1
+                assert design_ok and runtime.search_calls == 1 and stats.deferred == 0
                 if n > 1:
                     assert llm.recall_seen
                 if n == 2:

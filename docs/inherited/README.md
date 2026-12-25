@@ -1,11 +1,13 @@
 # Memory Agent
 
+> Archive of Vaibhav’s [original Memory Agent](https://github.com/Vaibhav100968/memory_agent). These descriptions and experiments concern the software-engineering version before the EEG adaptation and reconciliation fixes; they are not new biomedical results.
+
 **A team of AI agents that remembers its own engineering decisions, using a shared memory server over MCP.**
 
-[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](../requirements.txt)
-[![MCP](https://img.shields.io/badge/MCP-memory%20server-191919)](../memory/server.py)
-[![LangGraph](https://img.shields.io/badge/LangGraph-4%20agents-1C3C3C)](../agents/team.py)
-[![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)](../tests)
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](../../requirements.txt)
+[![MCP](https://img.shields.io/badge/MCP-memory%20server-191919)](../../memory/server.py)
+[![LangGraph](https://img.shields.io/badge/LangGraph-4%20agents-1C3C3C)](../../agents/team.py)
+[![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)](../../tests)
 
 ---
 

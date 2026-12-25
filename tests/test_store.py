@@ -1,4 +1,3 @@
-import json
 import numpy as np
 import pytest
 from memory import store as store_mod
@@ -34,3 +33,13 @@ def test_min_score_filters_unrelated_facts(store):
     store.save("The API is REST", 1)
     assert store.search("database", min_score=0.45) == []
 
+
+
+def test_invalid_supersession_does_not_insert_replacement(store):
+    old = store.save("The database is MySQL", 1)
+    store.supersede(old, "The database is MongoDB", 2)
+    before = store.all()
+    for target in (old, 999):
+        with pytest.raises(ValueError, match="missing or inactive"):
+            store.supersede(target, "The database is PostgreSQL", 3)
+        assert store.all() == before

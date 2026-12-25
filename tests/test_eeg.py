@@ -21,7 +21,7 @@ def fake_embed(texts):
 
 
 class LocalMemory:
-    """Test adapter for the actual store, bypassing unavailable MCP transport."""
+    """Test adapter for the actual store, isolating storage from MCP transport."""
     def __init__(self, path):
         self.store = FactStore(str(path))
 

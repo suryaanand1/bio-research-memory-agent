@@ -1,0 +1,52 @@
+{
+  "description": "Synthetic EEG protocol decisions; one relevant record per query. Scope is specified independently of wording.",
+  "initial": {
+    "dataset_old": "The EEG dataset is the TUH Seizure Corpus.",
+    "eligibility": "Participant eligibility requires complete recording metadata.",
+    "split": "The validation split is participant-independent.",
+    "metric_old": "The primary evaluation metric is F1.",
+    "literature_old": "The literature review includes preprints.",
+    "sampling": "Resample EEG recordings to 256 Hz.",
+    "window_old": "Use two-second EEG analysis windows.",
+    "overlap": "Adjacent analysis windows overlap by 50 percent.",
+    "filter": "Apply a 0.5 to 40 Hz bandpass filter.",
+    "annotations": "Use annotated seizure onset and offset times as ground truth.",
+    "artifact": "Exclude windows marked as containing recording artifacts.",
+    "loss": "Use class-weighted binary cross-entropy for model training."
+  },
+  "updates": {
+    "dataset_old": ["dataset", "The EEG dataset is CHB-MIT."],
+    "metric_old": ["metric", "The primary evaluation metric is balanced accuracy."],
+    "literature_old": ["literature", "Literature inclusion criteria are peer-reviewed studies only."],
+    "window_old": ["window", "Use four-second EEG analysis windows."]
+  },
+  "queries": [
+    {"group":"paraphrase","scope":"active","query":"Which collection of recordings do we analyze?", "target":"dataset"},
+    {"group":"paraphrase","scope":"active","query":"How do we keep recordings from the same person out of both training and testing?", "target":"split"},
+    {"group":"paraphrase","scope":"active","query":"What score determines comparative classifier performance?", "target":"metric"},
+    {"group":"paraphrase","scope":"active","query":"How many samples per second are used after conversion?", "target":"sampling"},
+    {"group":"paraphrase","scope":"active","query":"What proportion of a segment is shared with the next one?", "target":"overlap"},
+    {"group":"paraphrase","scope":"active","query":"Which temporal boundaries define the reference labels?", "target":"annotations"},
+    {"group":"paraphrase","scope":"active","query":"How are corrupted signal segments handled?", "target":"artifact"},
+    {"group":"paraphrase","scope":"active","query":"Which optimization objective accounts for unequal class frequencies?", "target":"loss"},
+
+    {"group":"distractor","scope":"active","query":"Not the validation split: which requirement determines if a participant may be included?", "target":"eligibility"},
+    {"group":"distractor","scope":"active","query":"Rather than the sampling rate, how long is each EEG analysis segment?", "target":"window"},
+    {"group":"distractor","scope":"active","query":"Which frequency range is retained by preprocessing, not the resampling frequency?", "target":"filter"},
+    {"group":"distractor","scope":"active","query":"Which papers qualify for the review, rather than which recordings qualify for analysis?", "target":"literature"},
+    {"group":"distractor","scope":"active","query":"For model optimization, what loss is used rather than the primary evaluation metric?", "target":"loss"},
+    {"group":"distractor","scope":"active","query":"What is the amount of overlap between windows, not their duration?", "target":"overlap"},
+    {"group":"distractor","scope":"active","query":"What establishes seizure labels rather than excluding noisy windows?", "target":"annotations"},
+    {"group":"distractor","scope":"active","query":"What is the resampling rate rather than the bandpass cutoff?", "target":"sampling"},
+
+    {"group":"current","scope":"active","query":"Which EEG dataset replaced the TUH Seizure Corpus?", "target":"dataset"},
+    {"group":"current","scope":"active","query":"What is the current primary evaluation metric after F1 was replaced?", "target":"metric"},
+    {"group":"current","scope":"active","query":"What is the latest literature inclusion rule after preprints were removed?", "target":"literature"},
+    {"group":"current","scope":"active","query":"What window duration replaced two seconds?", "target":"window"},
+
+    {"group":"historical","scope":"history","query":"The previous EEG dataset was the TUH Seizure Corpus. Retrieve that historical decision.", "target":"dataset_old"},
+    {"group":"historical","scope":"history","query":"What was the old F1 primary evaluation metric decision?", "target":"metric_old"},
+    {"group":"historical","scope":"history","query":"Retrieve the retired rule allowing preprints in the literature review.", "target":"literature_old"},
+    {"group":"historical","scope":"history","query":"Find the original two-second EEG analysis window decision.", "target":"window_old"}
+  ]
+}

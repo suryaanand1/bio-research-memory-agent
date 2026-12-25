@@ -1,106 +1,82 @@
 # BioResearch Memory Agent
 
-**Persistent methodological memory for biomedical AI research workflows.**
+Persistent decision memory for multi-session biomedical research planning.
 
-BioResearch Memory Agent coordinates research planning, methodological design, analysis pseudocode and review across independent AI agent sessions. It uses a shared memory server to retrieve relevant decisions and reconcile updates, helping preserve experimental constraints as research plans evolve.
+A seizure-detection study may establish subject-independent validation in one session, change its primary metric in another, and revisit preprocessing weeks later. Independent LLM calls have no inherent record of those decisions. This project explores maintaining a compact, searchable research memory rather than passing the full conversation history to every agent.
 
-The demonstration focuses on synthetic EEG seizure-detection research decisions: dataset selection, participant eligibility, validation split, primary evaluation metric and literature inclusion criteria. It illustrates how a research team can retain participant-independent validation requirements and track researcher-approved changes.
-
-**Scope:** The agents draft research plans and pseudocode. The project does not process patient data, train a seizure-detection model, diagnose patients or search literature databases.
+The EEG example tracks synthetic decisions about data selection, participant eligibility, validation splits, evaluation metrics and literature inclusion. It is a research-planning prototype, not an EEG analysis or clinical decision system.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    B[Researcher brief] --> R[Shared recall]
-    M[(SQLite facts and embeddings)] <-->|MCP tools| R
-    R --> C[Research coordinator]
-    C --> P[Methods planner]
-    P --> A[Analysis developer]
-    A --> V[Methods reviewer]
-    V -->|If corrections| X[One revised sketch]
-    V -->|Otherwise| W[Extract and reconcile decisions]
-    X --> W
-    W -->|MCP tools| M
-```
+![System architecture: session recall, four LangGraph roles, extraction and reconciliation through a local MCP memory service](docs/figures/architecture.png)
 
-LangGraph coordinates four sequential Claude roles with structured tool outputs. Its Python state shares the brief, recalled facts, tasks, research design and pseudocode. An MCP client launches a local server subprocess. FastEmbed generates 384-dimensional embeddings using BGE-small-en-v1.5; NumPy computes cosine similarity over active SQLite facts. All four agents receive one shared retrieval per session.
+The four LangGraph roles share retrieved context and produce structured research plans, analysis pseudocode and a methods review. A local Model Context Protocol (MCP) subprocess exposes SQLite-backed memory tools. BGE-small-en-v1.5 (FastEmbed) encodes decisions into 384-dimensional vectors; NumPy ranks them by cosine similarity.
 
-After the workflow finishes, the write pipeline uses a model to extract lasting facts with source labels and judge similar facts in a batch. It skips duplicates, saves new facts, supersedes a previous fact when the researcher changes it, and blocks detected agent-sourced contradictions. Old facts remain in SQLite as superseded. These safeguards rely on retrieval, extraction and judgment quality; the system can still make mistakes.
+Three design choices keep the store manageable:
 
-## Run
+- **Shared retrieval:** one recall operation supplies context to the team rather than issuing separate searches from each role.
+- **Source-aware reconciliation:** a batched model judgment skips detected duplicates, saves unrelated decisions and permits a researcher-sourced change to supersede an existing decision. Detected agent contradictions are blocked. Missing or invalid judgments defer the write.
+- **Versioned decisions:** supersession retires the previous record and inserts its replacement atomically. Normal recall excludes retired records; history remains accessible.
 
-Python 3.12 recommended. From the project directory:
+See [architecture and data flow](docs/ARCHITECTURE.md) for component boundaries and write rules.
+
+## Evaluation
+
+### Biomedical semantic retrieval
+
+A fixed synthetic corpus contains 12 active decisions and four superseded decisions, with 24 labeled queries covering paraphrases, confusing near-neighbors, current decisions and explicit historical lookups. The benchmark exercises the actual embedding model and SQLite search directly, against a token-overlap keyword baseline.
+
+![Retrieval benchmark: semantic top-1 accuracy 62.5%, recall@3 95.8%; keyword 41.7% and 54.2%](docs/figures/retrieval.png)
+
+| Method | Top-1 accuracy | Recall@3 | Median warm query latency |
+|---|---:|---:|---:|
+| BGE-small semantic | 15/24 (62.5%) | 23/24 (95.8%) | 4.674 ms |
+| Keyword overlap | 10/24 (41.7%) | 13/24 (54.2%) | 0.050 ms |
+
+Semantic search retrieves more relevant decisions but is slower and still ranks the wrong record first on five of eight distractor queries. Latency is local retrieval only, not end-to-end response time. Neither method returns retired decisions for active-only queries, by construction.
+
+The [evaluation protocol](docs/EVALUATION.md) includes category-level results, failure analysis and reproducibility details. All [query labels](eval/eeg_retrieval_cases.json) and [recorded rankings](results/eeg_retrieval.json) are available.
+
+### End-to-end EEG scenario
+
+The scripted demonstration runs real LangGraph orchestration, MCP subprocesses, embeddings and SQLite across three sessions. Model replies are fixed to make the integration checks repeatable.
+
+| Session | Research event | Result |
+|---|---|---|
+| 1 | Establish five methodological decisions | Five facts saved |
+| 2 | Researcher replaces F1 with balanced accuracy; repeats the split requirement | One supersession, one duplicate skipped |
+| 3 | Agent suggests a conflicting split | Contradiction blocked |
+
+Each session performs one shared recall. The database ends with five active decisions and one superseded decision; all three research designs match the scripted expectations. The original software-engineering demo also passes. The automated suite passes **32 tests** (Python 3.12.16, macOS).
+
+## Run locally
 
 ```bash
+git clone https://github.com/suryaanand1/bio-research-memory-agent.git
+cd bio-research-memory-agent
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
-python -m scripts.demo
+
 python -m scripts.eeg_demo
-python -m pytest
+python -m scripts.demo
+python -m pytest -q
+python -m eval.eeg_retrieval --out results/eeg_retrieval.json
+python -m scripts.make_eeg_figures
 ```
 
-The software-engineering compatibility demo is also included. The EEG demo runs the actual graph, MCP server, local embeddings and SQLite with scripted model replies. It opens the same database in a new server process each session, checks design consistency, and tests a researcher-approved metric change, a duplicate and an adversarial agent suggestion. It uses synthetic decisions and requires no API key, but the initial embedding-model download requires network access.
+The demos and benchmark require no API key. An internet connection is needed for the first embedding-model download. The pinned dependencies were tested on macOS; CI is configured to run the offline test suite on Python 3.12.
 
-Optional live run (requires Anthropic API access and incurs model usage):
+For an optional live model run, copy `.env.example` to `.env`, set `ANTHROPIC_API_KEY` and, if needed, `AGENT_MODEL`, then run `python -m scripts.eeg_demo --live`. Live Claude usage incurs API charges and was not validated for this adaptation.
 
-```bash
-cp .env.example .env
-# Set ANTHROPIC_API_KEY in .env; optionally set AGENT_MODEL to an available model.
-python -m scripts.eeg_demo --live
-```
+## Limitations
 
-The optional live run prints design-match checks and memory contents, and does not constitute a medical or scientific validation.
+- The retrieval set is small, synthetic and hand-labeled; it is not a held-out clinical dataset or a measure of seizure-detection performance.
+- The keyword baseline is simple token overlap, not BM25; latency reflects a tiny, warm store on one machine.
+- The scripted demo validates infrastructure and reconciliation paths, not live LLM reasoning, extraction accuracy or token savings.
+- Source attribution and contradiction detection depend on model outputs and candidate retrieval. Missed similarities or incorrect judgments can still cause inconsistent memory; a deferred write may omit a valid decision.
+- Exact vector scanning is appropriate for a small store, not a demonstrated large-scale deployment. No patient data, actual EEG processing or literature database search is involved.
 
-## Validation
+## Provenance
 
-Verified on macOS (Python 3.12.16) on December 24, 2026.
-
-| Check | Result |
-|---|---|
-| Software compatibility demo | Passed with real MCP, embeddings and SQLite; scripted model replies |
-| EEG end-to-end demo | All three sessions matched their expected research design; real LangGraph, MCP, embeddings and SQLite; scripted model replies |
-| Automated test suite | 22 passed (0.45 s recorded in the interactive terminal; independently rerun: 22 passed in 0.32 s) |
-
-| Live Claude run | Not run |
-
-EEG demo observations:
-
-| Session | Shared recall calls | Saved | Duplicates skipped | Superseded | Agent contradictions blocked |
-|---|---:|---:|---:|---:|---:|
-| 1: Establish research decisions | 1 | 5 | 0 | 0 | 0 |
-| 2: Researcher updates metric | 1 | 0 | 1 | 1 | 0 |
-| 3: Agent proposes conflicting split | 1 | 0 | 0 | 0 | 1 |
-
-The final database retained five active research decisions, including the participant-independent split and updated balanced-accuracy metric, with the prior F1 choice retained as superseded. A fresh MCP server reopened the same database for each session.
-
-The demo uses scripted LLM responses, including prepared extraction and judgment outputs. It validates integration and decision handling, not live LLM accuracy, real EEG analysis, clinical performance or token savings.
-
-The offline check can be run separately when NumPy is available:
-
-```bash
-python -m unittest discover -s tests -p test_eeg.py -v
-```
-
-## Technical capabilities
-
-- Configurable research decision schemas, role prompts and semantic retrieval queries.
-- Shared retrieval over persistent facts using local 384-dimensional embeddings.
-- Source-aware decision reconciliation with duplicate suppression, supersession and detected agent-contradiction blocking.
-- Reproducible synthetic EEG scenarios and automated regression tests.
-
-## Project structure
-
-| Directory | Responsibility |
-|---|---|
-| `agents/` | Research profile, structured decision schema and LangGraph orchestration |
-| `memory/` | MCP client/server, SQLite persistence and embedding retrieval |
-| `pipeline/` | Decision extraction and reconciliation |
-| `scripts/` | Demonstrations and utilities |
-| `tests/` | Unit and integration checks |
-| `docs/` | Technical documentation and interview notes |
-
-Built by Surya Anand through AI-assisted development, adapting the existing [Memory Agent architecture](https://github.com/Vaibhav100968/memory_agent) with permission for public redistribution. The inherited software-engineering benchmark and its documentation are preserved for reproducibility; they are not biomedical results.
-
-See [technical interview notes](docs/INTERVIEW.md) for the architecture, validation details and limitations.
+The biomedical scenario, retrieval benchmark and reconciliation hardening adapt Vaibhav's [Memory Agent](https://github.com/Vaibhav100968/memory_agent) architecture with permission. Its original software-engineering experiments and documentation are [archived separately](docs/inherited/README.md); their results are not biomedical validation.

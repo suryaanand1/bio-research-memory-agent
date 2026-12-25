@@ -1,0 +1,935 @@
+{
+  "model": "BAAI/bge-small-en-v1.5",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "fastembed": "0.10.0",
+    "onnxruntime": "1.32.0",
+    "numpy": "2.3.5"
+  },
+  "settings": {
+    "k": 3,
+    "semantic_min_score": 0.45,
+    "timing_repeats": 3,
+    "active_facts": 12,
+    "superseded_facts": 4
+  },
+  "summary": {
+    "semantic": {
+      "queries": 24,
+      "top1": 15,
+      "recall_at_3": 23,
+      "empty": 0,
+      "median_latency_ms": 4.674,
+      "stale_exposures_active": 0
+    },
+    "keyword": {
+      "queries": 24,
+      "top1": 10,
+      "recall_at_3": 13,
+      "empty": 6,
+      "median_latency_ms": 0.05,
+      "stale_exposures_active": 0
+    }
+  },
+  "by_group": {
+    "semantic": {
+      "paraphrase": {
+        "queries": 8,
+        "top1": 5,
+        "recall_at_3": 7,
+        "empty": 0,
+        "median_latency_ms": 4.152,
+        "stale_exposures_active": 0
+      },
+      "distractor": {
+        "queries": 8,
+        "top1": 3,
+        "recall_at_3": 8,
+        "empty": 0,
+        "median_latency_ms": 5.232,
+        "stale_exposures_active": 0
+      },
+      "current": {
+        "queries": 4,
+        "top1": 3,
+        "recall_at_3": 4,
+        "empty": 0,
+        "median_latency_ms": 4.579,
+        "stale_exposures_active": 0
+      },
+      "historical": {
+        "queries": 4,
+        "top1": 4,
+        "recall_at_3": 4,
+        "empty": 0,
+        "median_latency_ms": 4.642,
+        "stale_exposures_active": 0
+      }
+    },
+    "keyword": {
+      "paraphrase": {
+        "queries": 8,
+        "top1": 1,
+        "recall_at_3": 1,
+        "empty": 4,
+        "median_latency_ms": 0.057,
+        "stale_exposures_active": 0
+      },
+      "distractor": {
+        "queries": 8,
+        "top1": 2,
+        "recall_at_3": 5,
+        "empty": 1,
+        "median_latency_ms": 0.044,
+        "stale_exposures_active": 0
+      },
+      "current": {
+        "queries": 4,
+        "top1": 3,
+        "recall_at_3": 3,
+        "empty": 1,
+        "median_latency_ms": 0.046,
+        "stale_exposures_active": 0
+      },
+      "historical": {
+        "queries": 4,
+        "top1": 4,
+        "recall_at_3": 4,
+        "empty": 0,
+        "median_latency_ms": 0.059,
+        "stale_exposures_active": 0
+      }
+    }
+  },
+  "queries": {
+    "semantic": [
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "Which collection of recordings do we analyze?",
+        "target": "dataset",
+        "retrieved": [
+          "sampling",
+          "window",
+          "artifact"
+        ],
+        "rank": null,
+        "stale_exposure": false,
+        "latency_ms": [
+          3.9598,
+          3.9066,
+          4.0071
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "How do we keep recordings from the same person out of both training and testing?",
+        "target": "split",
+        "retrieved": [
+          "artifact",
+          "eligibility",
+          "split"
+        ],
+        "rank": 3,
+        "stale_exposure": false,
+        "latency_ms": [
+          6.49,
+          5.8985,
+          5.729
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "What score determines comparative classifier performance?",
+        "target": "metric",
+        "retrieved": [
+          "loss",
+          "metric",
+          "overlap"
+        ],
+        "rank": 2,
+        "stale_exposure": false,
+        "latency_ms": [
+          3.8664,
+          3.8952,
+          4.1524
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "How many samples per second are used after conversion?",
+        "target": "sampling",
+        "retrieved": [
+          "sampling",
+          "window",
+          "filter"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          4.9508,
+          4.6721,
+          4.3655
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "What proportion of a segment is shared with the next one?",
+        "target": "overlap",
+        "retrieved": [
+          "overlap",
+          "metric",
+          "annotations"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          4.8507,
+          4.8384,
+          4.8103
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "Which temporal boundaries define the reference labels?",
+        "target": "annotations",
+        "retrieved": [
+          "annotations",
+          "overlap",
+          "dataset"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          3.9684,
+          4.017,
+          3.9817
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "How are corrupted signal segments handled?",
+        "target": "artifact",
+        "retrieved": [
+          "artifact",
+          "sampling",
+          "annotations"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          3.611,
+          3.5363,
+          3.5273
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "Which optimization objective accounts for unequal class frequencies?",
+        "target": "loss",
+        "retrieved": [
+          "loss",
+          "sampling",
+          "filter"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          4.1547,
+          4.1515,
+          4.1787
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "Not the validation split: which requirement determines if a participant may be included?",
+        "target": "eligibility",
+        "retrieved": [
+          "split",
+          "eligibility",
+          "overlap"
+        ],
+        "rank": 2,
+        "stale_exposure": false,
+        "latency_ms": [
+          5.3768,
+          5.6422,
+          5.4808
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "Rather than the sampling rate, how long is each EEG analysis segment?",
+        "target": "window",
+        "retrieved": [
+          "sampling",
+          "window",
+          "dataset"
+        ],
+        "rank": 2,
+        "stale_exposure": false,
+        "latency_ms": [
+          5.2273,
+          5.2055,
+          5.2385
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "Which frequency range is retained by preprocessing, not the resampling frequency?",
+        "target": "filter",
+        "retrieved": [
+          "sampling",
+          "filter",
+          "annotations"
+        ],
+        "rank": 2,
+        "stale_exposure": false,
+        "latency_ms": [
+          5.7897,
+          5.9609,
+          5.8173
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "Which papers qualify for the review, rather than which recordings qualify for analysis?",
+        "target": "literature",
+        "retrieved": [
+          "eligibility",
+          "literature",
+          "sampling"
+        ],
+        "rank": 2,
+        "stale_exposure": false,
+        "latency_ms": [
+          5.1891,
+          5.2646,
+          5.1475
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "For model optimization, what loss is used rather than the primary evaluation metric?",
+        "target": "loss",
+        "retrieved": [
+          "loss",
+          "metric",
+          "annotations"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          5.1174,
+          5.4688,
+          5.215
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "What is the amount of overlap between windows, not their duration?",
+        "target": "overlap",
+        "retrieved": [
+          "overlap",
+          "artifact",
+          "window"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          4.6622,
+          4.7443,
+          4.676
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "What establishes seizure labels rather than excluding noisy windows?",
+        "target": "annotations",
+        "retrieved": [
+          "annotations",
+          "window",
+          "artifact"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          3.8723,
+          4.0055,
+          4.063
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "What is the resampling rate rather than the bandpass cutoff?",
+        "target": "sampling",
+        "retrieved": [
+          "filter",
+          "sampling",
+          "annotations"
+        ],
+        "rank": 2,
+        "stale_exposure": false,
+        "latency_ms": [
+          5.2367,
+          5.2891,
+          5.351
+        ]
+      },
+      {
+        "group": "current",
+        "scope": "active",
+        "query": "Which EEG dataset replaced the TUH Seizure Corpus?",
+        "target": "dataset",
+        "retrieved": [
+          "annotations",
+          "dataset",
+          "sampling"
+        ],
+        "rank": 2,
+        "stale_exposure": false,
+        "latency_ms": [
+          4.601,
+          4.495,
+          4.5577
+        ]
+      },
+      {
+        "group": "current",
+        "scope": "active",
+        "query": "What is the current primary evaluation metric after F1 was replaced?",
+        "target": "metric",
+        "retrieved": [
+          "metric",
+          "overlap",
+          "window"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          4.7283,
+          4.6161,
+          4.5148
+        ]
+      },
+      {
+        "group": "current",
+        "scope": "active",
+        "query": "What is the latest literature inclusion rule after preprints were removed?",
+        "target": "literature",
+        "retrieved": [
+          "literature",
+          "overlap",
+          "artifact"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          4.9021,
+          4.961,
+          5.0335
+        ]
+      },
+      {
+        "group": "current",
+        "scope": "active",
+        "query": "What window duration replaced two seconds?",
+        "target": "window",
+        "retrieved": [
+          "window",
+          "annotations",
+          "artifact"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          3.575,
+          3.5462,
+          3.5199
+        ]
+      },
+      {
+        "group": "historical",
+        "scope": "history",
+        "query": "The previous EEG dataset was the TUH Seizure Corpus. Retrieve that historical decision.",
+        "target": "dataset_old",
+        "retrieved": [
+          "dataset_old",
+          "annotations",
+          "dataset"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          5.7964,
+          5.7108,
+          5.831
+        ]
+      },
+      {
+        "group": "historical",
+        "scope": "history",
+        "query": "What was the old F1 primary evaluation metric decision?",
+        "target": "metric_old",
+        "retrieved": [
+          "metric_old",
+          "metric",
+          "overlap"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          4.0569,
+          4.0889,
+          4.1015
+        ]
+      },
+      {
+        "group": "historical",
+        "scope": "history",
+        "query": "Retrieve the retired rule allowing preprints in the literature review.",
+        "target": "literature_old",
+        "retrieved": [
+          "literature_old",
+          "annotations",
+          "literature"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          4.902,
+          4.6479,
+          4.6977
+        ]
+      },
+      {
+        "group": "historical",
+        "scope": "history",
+        "query": "Find the original two-second EEG analysis window decision.",
+        "target": "window_old",
+        "retrieved": [
+          "window_old",
+          "window",
+          "sampling"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          4.6365,
+          4.5806,
+          4.3649
+        ]
+      }
+    ],
+    "keyword": [
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "Which collection of recordings do we analyze?",
+        "target": "dataset",
+        "retrieved": [
+          "sampling"
+        ],
+        "rank": null,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.1408,
+          0.1075,
+          0.1026
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "How do we keep recordings from the same person out of both training and testing?",
+        "target": "split",
+        "retrieved": [
+          "sampling",
+          "loss"
+        ],
+        "rank": null,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0984,
+          0.0513,
+          0.0445
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "What score determines comparative classifier performance?",
+        "target": "metric",
+        "retrieved": [],
+        "rank": null,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0927,
+          0.0491,
+          0.0428
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "How many samples per second are used after conversion?",
+        "target": "sampling",
+        "retrieved": [
+          "window"
+        ],
+        "rank": null,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0914,
+          0.0489,
+          0.0425
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "What proportion of a segment is shared with the next one?",
+        "target": "overlap",
+        "retrieved": [],
+        "rank": null,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0687,
+          0.0444,
+          0.0437
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "Which temporal boundaries define the reference labels?",
+        "target": "annotations",
+        "retrieved": [],
+        "rank": null,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.092,
+          0.0454,
+          0.0404
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "How are corrupted signal segments handled?",
+        "target": "artifact",
+        "retrieved": [],
+        "rank": null,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0712,
+          0.0428,
+          0.0405
+        ]
+      },
+      {
+        "group": "paraphrase",
+        "scope": "active",
+        "query": "Which optimization objective accounts for unequal class frequencies?",
+        "target": "loss",
+        "retrieved": [
+          "loss"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0634,
+          0.1028,
+          0.0957
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "Not the validation split: which requirement determines if a participant may be included?",
+        "target": "eligibility",
+        "retrieved": [
+          "split",
+          "eligibility"
+        ],
+        "rank": 2,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0725,
+          0.0432,
+          0.0413
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "Rather than the sampling rate, how long is each EEG analysis segment?",
+        "target": "window",
+        "retrieved": [
+          "window",
+          "sampling",
+          "overlap"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.126,
+          0.0484,
+          0.0415
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "Which frequency range is retained by preprocessing, not the resampling frequency?",
+        "target": "filter",
+        "retrieved": [],
+        "rank": null,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.068,
+          0.0432,
+          0.044
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "Which papers qualify for the review, rather than which recordings qualify for analysis?",
+        "target": "literature",
+        "retrieved": [
+          "sampling",
+          "overlap",
+          "window"
+        ],
+        "rank": null,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.084,
+          0.0471,
+          0.0428
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "For model optimization, what loss is used rather than the primary evaluation metric?",
+        "target": "loss",
+        "retrieved": [
+          "metric",
+          "loss"
+        ],
+        "rank": 2,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0716,
+          0.0449,
+          0.0416
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "What is the amount of overlap between windows, not their duration?",
+        "target": "overlap",
+        "retrieved": [
+          "overlap",
+          "artifact",
+          "window"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.068,
+          0.0429,
+          0.0409
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "What establishes seizure labels rather than excluding noisy windows?",
+        "target": "annotations",
+        "retrieved": [
+          "overlap",
+          "annotations",
+          "artifact"
+        ],
+        "rank": 2,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0757,
+          0.0425,
+          0.0401
+        ]
+      },
+      {
+        "group": "distractor",
+        "scope": "active",
+        "query": "What is the resampling rate rather than the bandpass cutoff?",
+        "target": "sampling",
+        "retrieved": [
+          "filter"
+        ],
+        "rank": null,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0979,
+          0.048,
+          0.0425
+        ]
+      },
+      {
+        "group": "current",
+        "scope": "active",
+        "query": "Which EEG dataset replaced the TUH Seizure Corpus?",
+        "target": "dataset",
+        "retrieved": [
+          "dataset",
+          "sampling",
+          "annotations"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0798,
+          0.0453,
+          0.0427
+        ]
+      },
+      {
+        "group": "current",
+        "scope": "active",
+        "query": "What is the current primary evaluation metric after F1 was replaced?",
+        "target": "metric",
+        "retrieved": [
+          "metric"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0746,
+          0.0445,
+          0.0423
+        ]
+      },
+      {
+        "group": "current",
+        "scope": "active",
+        "query": "What is the latest literature inclusion rule after preprints were removed?",
+        "target": "literature",
+        "retrieved": [
+          "literature"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.1088,
+          0.0509,
+          0.0476
+        ]
+      },
+      {
+        "group": "current",
+        "scope": "active",
+        "query": "What window duration replaced two seconds?",
+        "target": "window",
+        "retrieved": [],
+        "rank": null,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0805,
+          0.0425,
+          0.0406
+        ]
+      },
+      {
+        "group": "historical",
+        "scope": "history",
+        "query": "The previous EEG dataset was the TUH Seizure Corpus. Retrieve that historical decision.",
+        "target": "dataset_old",
+        "retrieved": [
+          "dataset_old",
+          "dataset",
+          "sampling"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.1366,
+          0.0565,
+          0.0539
+        ]
+      },
+      {
+        "group": "historical",
+        "scope": "history",
+        "query": "What was the old F1 primary evaluation metric decision?",
+        "target": "metric_old",
+        "retrieved": [
+          "metric_old",
+          "metric"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.1353,
+          0.1206,
+          0.062
+        ]
+      },
+      {
+        "group": "historical",
+        "scope": "history",
+        "query": "Retrieve the retired rule allowing preprints in the literature review.",
+        "target": "literature_old",
+        "retrieved": [
+          "literature_old",
+          "literature"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0771,
+          0.0516,
+          0.0493
+        ]
+      },
+      {
+        "group": "historical",
+        "scope": "history",
+        "query": "Find the original two-second EEG analysis window decision.",
+        "target": "window_old",
+        "retrieved": [
+          "window_old",
+          "window",
+          "dataset_old"
+        ],
+        "rank": 1,
+        "stale_exposure": false,
+        "latency_ms": [
+          0.0983,
+          0.0554,
+          0.0496
+        ]
+      }
+    ]
+  }
+}

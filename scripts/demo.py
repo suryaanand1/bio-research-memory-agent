@@ -4,6 +4,7 @@ The MCP server, embeddings, search and write pipeline are the real ones.
 Only the two LLM steps (extract, judge) are scripted, so the demo is free and repeatable.
 """
 import os
+import re
 import tempfile
 from types import SimpleNamespace
 from memory.client import MemoryClient
@@ -32,8 +33,15 @@ class ScriptedLLM:
         else:
             stored = self.memory.call("list_facts")
             find = lambda word: next(f["id"] for f in stored if word in f["text"])
-            data = {"judgements": [{"new_index": i, "relation": rel, "existing_id": find(word)}
-                                   for i, (rel, word) in self.verdicts.items()]}
+            pending = [int(i) for i in re.findall(r"^NEW #(\d+):", kw["messages"][0]["content"], re.M)]
+            judgements = []
+            for i in pending:
+                if i in self.verdicts:
+                    rel, word = self.verdicts[i]
+                    judgements.append({"new_index": i, "relation": rel, "existing_id": find(word)})
+                else:
+                    judgements.append({"new_index": i, "relation": "unrelated"})
+            data = {"judgements": judgements}
         return SimpleNamespace(content=[SimpleNamespace(type="tool_use", input=data)])
 
 
@@ -46,7 +54,7 @@ def main():
             for text, source in facts:
                 print(f"  {source:>11} -> {text}")
             print(f"  saved {st.saved}, replaced {st.superseded}, duplicates skipped {st.skipped_duplicate}, "
-                  f"agent overwrites blocked {st.blocked_agent}")
+                  f"agent overwrites blocked {st.blocked_agent}, deferred {st.deferred}")
         print("\nWhat is in memory now:")
         for f in memory.call("list_facts", include_superseded=True):
             print(f"  [{f['status']:>10}] (session {f['session']}) {f['text']}")
