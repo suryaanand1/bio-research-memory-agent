@@ -15,4 +15,7 @@ __pycache__/
 *.pem
 results/*.jsonl
 !results/test_*.jsonl
+!results/eeg_final.jsonl
 results/*.log
+!results/eeg_final.log
+!results/eeg_final_resume.log

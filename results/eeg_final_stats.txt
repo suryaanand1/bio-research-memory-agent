@@ -1,0 +1,22 @@
+12 scenarios, 95% bootstrap CIs
+  session_success   no_memory        0.067 [0.000, 0.167]
+  session_success   full_context     0.483 [0.256, 0.717]
+  session_success   naive_memory     0.389 [0.178, 0.611]
+  session_success   pipeline_memory  0.456 [0.228, 0.694]
+  scenario_success  no_memory        0.000 [0.000, 0.000]
+  scenario_success  full_context     0.389 [0.167, 0.611]
+  scenario_success  naive_memory     0.278 [0.083, 0.500]
+  scenario_success  pipeline_memory  0.306 [0.083, 0.556]
+  violation_rate    no_memory        0.474 [0.360, 0.590]
+  violation_rate    full_context     0.109 [0.059, 0.160]
+  violation_rate    naive_memory     0.146 [0.088, 0.203]
+  violation_rate    pipeline_memory  0.124 [0.067, 0.181]
+  session_success difference, pipeline - naive_memory: +0.067 [-0.006, 0.167]
+  token change vs naive_memory: -0.168 [-0.199, -0.137]
+  session_success difference, pipeline - full_context: -0.028 [-0.128, 0.067]
+  token change vs full_context: -0.549 [-0.567, -0.530]
+  precision naive 0.661 -> pipeline 0.825
+  no_memory: input 19,966 output 12,292 per scenario (36 runs)
+  full_context: input 102,663 output 13,931 per scenario (36 runs)
+  naive_memory: input 45,598 output 17,601 per scenario (36 runs)
+  pipeline_memory: input 38,375 output 14,211 per scenario (36 runs)

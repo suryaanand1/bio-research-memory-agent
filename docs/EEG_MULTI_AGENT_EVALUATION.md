@@ -1,4 +1,4 @@
-# Multi-session EEG evaluation protocol (development pilot complete; final evaluation pending)
+# Multi-session EEG evaluation: frozen protocol and held-out results
 
 This extension uses the inherited four-mode evaluation runner, scenario generator,
 deterministic scorer, reporting and paired-bootstrap methodology. It complements
@@ -84,7 +84,7 @@ Do not mix development and final logs, or model settings. The runner resumes
 completed units by scenario, mode and repetition. Before final analysis, confirm
 144 unique runs with the expected scenario IDs and repetitions. Store the
 model ID, code commit, timing, token totals, errors and complete raw final logs
-with the final results. The held-out evaluation has not been run.
+with the final results. The held-out evaluation completed on December 25, 2026; see the results section below.
 
 
 ## Development pilot (December 25, 2026)
@@ -164,3 +164,111 @@ Pilot-based projection: approximately 4,500 inference requests, 7.13M
 input tokens, 2.06M output tokens, $1.74 allowance consumption, and about
 45–75 minutes at three workers. Actual runtime and usage may vary. The
 university endpoint is explicit, and there is no personal-billing fallback.
+
+## Held-out results (December 25, 2026)
+
+All 144 planned project runs are present and unique: 12 scenarios, four modes,
+three repetitions, and six sessions per run. The frozen collection commit was
+`a70c5ff2bccb01dc7ea38cf6fcf3acb6aaff1f1c`. All 864 sessions are present;
+the frozen scoring excludes session 1, yielding 720 scored sessions and 3,600
+scored decision fields (180 sessions / 900 fields per mode). The first 92 records
+match the pre-resume checkpoint byte-for-byte. No results were discarded or
+methodology changed after collection began.
+
+### Overall metrics
+
+| Mode | Field violations | Sessions with all five fields correct | Entire-project success | Mean total tokens/project | Active facts/project |
+|---|---:|---:|---:|---:|---:|
+| No memory | 427/900 (47.4%) | 12/180 (6.7%) | 0/36 | 32,258 | 0 |
+| Full history | 98/900 (10.9%) | 87/180 (48.3%) | 14/36 | 116,594 | — |
+| Naive memory | 131/900 (14.6%) | 70/180 (38.9%) | 10/36 | 63,199 | 151.9 |
+| Selective pipeline | 112/900 (12.4%) | 82/180 (45.6%) | 11/36 | 52,586 | 5.3 |
+
+![Session success](figures/eeg_test_session_success.png)
+
+![Cumulative tokens](figures/eeg_test_cumulative_tokens.png)
+
+The pre-frozen analysis uses 10,000 paired bootstrap draws of the 12 scenarios,
+averaging repetitions within scenario first (seed 0). Percentile intervals
+are exploratory estimates based on a small synthetic benchmark.
+
+| Planned comparison: selective minus comparator | Point estimate | 95% paired bootstrap CI |
+|---|---:|---:|
+| Session success vs naive | +6.7 percentage points | −0.6 to +16.7 pp |
+| Session success vs full history | −2.8 percentage points | −12.8 to +6.7 pp |
+| Total token change vs naive | −16.8% | −19.9% to −13.7% |
+| Total token change vs full history | −54.9% | −56.7% to −53.0% |
+
+Per-mode session-success CIs: no memory 0.0–16.7%; full history 25.6–71.7%;
+naive 17.8–61.1%; selective 22.8–69.4%. Both paired accuracy intervals cross
+zero. The experiment supports reduced model-token usage in this workload;
+it does not establish statistical superiority, equivalence, non-inferiority
+or a clinical benefit. Full history had the highest overall accuracy.
+The no-memory baseline used the fewest tokens but had the poorest consistency.
+
+### Memory-specific metrics and failure analysis
+
+- Pooled retrieval precision (current labels / all retrieved) was 66% for
+  naive memory and 82% for selective; stale/wrong retrieval was 16% and 13%.
+  Scenario-averaged precision in the frozen paired statistics was 66.1%
+  and 82.5% respectively. These are lexical labels, not independently
+  human-validated semantic relevance judgments.
+- Selective memory reconciled 15/24 (62.5%) change runs versus 0/24 for naive
+  using the frozen directional replacement metric. Nine selective runs still
+  failed; lexical historical-mention and negation limitations remain.
+- Active store sizes averaged 151.9 and 5.3 facts, respectively. The count
+  does not show whether all scientifically important details were retained.
+- Descriptive session success by kind (stable / change / change with noise):
+  no memory 15.0 / 5.0 / 0.0%; full history 46.7 / 20.0 / 78.3%;
+  naive 36.7 / 15.0 / 65.0%; selective 38.3 / 31.7 / 66.7%.
+  These subgroups contain only four scenarios each; no subgroup superiority
+  inference is warranted.
+- Validation-split violations dominated the context-preserving modes:
+  81/98 full-history, 87/131 naive and 84/112 selective field violations.
+  The synthetic target may require a method that is not scientifically
+  preferable (e.g., random-window splitting); consistency is distinct from
+  scientific validity. No held-out rescoring or prompt changes were made.
+
+### Execution, reproducibility and limits
+
+The collection used 4,612 successfully logged model calls, 7,437,666 input
+tokens and 2,089,259 output tokens (approximately $1.7884 at the previously
+recorded catalog rates). This excludes inference from incomplete attempts,
+the development pilot and separate preflight. The refreshed campus dashboard
+at 11:46 AM Central showed 5,033 requests, $2.00 consumed of its $20 commercial
+daily allowance, and zero reported gateway errors. This is overall day usage,
+not a per-experiment invoice. Forty-five more requests were recorded by the
+dashboard than the 4,612 final + 375 pilot + one preflight records, consistent
+with uncheckpointed work from the interruption but not individually attributable.
+
+The initial detached execution recorded 144 connection-refused unit failures
+before the successful run began. The next run completed 92 units, then stopped
+without a logged exception; its cause was not established. The resumed run
+completed all remaining 52 with no reported unit failure. The completed file
+and the first 92-record prefix match the recorded SHA-256 values in the
+[execution ledger](../results/eeg_final_execution.md). The local originals of
+all console logs are preserved; the published failure copy removes local
+traceback paths and task identifiers while retaining unit identifiers and cause.
+
+The final offline regression suite passed 49 tests. The raw records contain
+synthetic study planning outputs and no patient data. The benchmark has one
+model, limited scenario diversity, three stochastic repeats, small clustered
+sample size, a lexical store scorer, and no external clinical validation. No
+claim is made about actual EEG classifier performance, diagnostic correctness,
+or wall-clock/cost generalization. Further work should use a larger,
+independently designed benchmark and a fresh held-out split rather than
+tune on these results.
+
+Reproduce the aggregate analysis without API calls:
+
+```bash
+python -m eval.report results/eeg_final.jsonl
+python -m eval.stats results/eeg_final.jsonl
+python -m scripts.make_figures results/eeg_final.jsonl
+python -m pytest -q
+```
+
+Raw logs and generated artifacts: [144 held-out records](../results/eeg_final.jsonl),
+[aggregate report](../results/eeg_final_report.md),
+[paired statistics](../results/eeg_final_stats.txt),
+[execution/validation ledger](../results/eeg_final_execution.md).

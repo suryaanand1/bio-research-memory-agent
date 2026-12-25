@@ -47,7 +47,28 @@ The scripted demonstration runs real LangGraph orchestration, MCP subprocesses, 
 | 2 | Researcher replaces F1 with balanced accuracy; repeats the split requirement | One supersession, one duplicate skipped |
 | 3 | Agent suggests a conflicting split | Contradiction blocked |
 
-Each session performs one shared recall. The database ends with five active decisions and one superseded decision; all three research designs match the scripted expectations. The original software-engineering demo also passes. The automated suite passes **32 tests** (Python 3.12.16, macOS).
+Each session performs one shared recall. The database ends with five active decisions and one superseded decision; all three research designs match the scripted expectations. The original software-engineering demo also passes. The automated suite passes **49 tests** (Python 3.12, macOS).
+
+### Live held-out EEG research-planning evaluation
+
+A frozen four-mode experiment used Claude Haiku 5.5 via the Texas A&M AI Gateway, real LangGraph orchestration, and real MCP/SQLite/semantic retrieval for memory-enabled modes. All **144 project runs** completed (12 synthetic held-out scenarios × four modes × three repetitions; 864 sessions, of which 720 were scored). The target is consistency with five fictional research decisions, not seizure detection or clinical accuracy.
+
+| Mode | Field violation rate | All-five-decision session success | Entire-project success | Total tokens/project | Retrieval precision |
+|---|---:|---:|---:|---:|---:|
+| No memory | 47.4% | 6.7% | 0/36 | 32,258 | — |
+| Full history | 10.9% | 48.3% | 14/36 | 116,594 | — |
+| Naive memory | 14.6% | 38.9% | 10/36 | 63,199 | 66% |
+| Selective memory | 12.4% | 45.6% | 11/36 | 52,586 | 82% |
+
+![Held-out all-five-decision session success with scenario-bootstrap 95% confidence intervals](docs/figures/eeg_test_session_success.png)
+
+![Held-out cumulative model token use, including write pipeline calls](docs/figures/eeg_test_cumulative_tokens.png)
+
+Selective memory used **54.9% fewer total model tokens than full history** (95% paired-bootstrap CI: 53.0–56.7% lower) and 16.8% fewer than naive memory (13.7–19.9% lower). Its session success was 2.8 percentage points below full history (95% CI: −12.8 to +6.7 points) and 6.7 points above naive memory (−0.6 to +16.7 points). Neither accuracy contrast excludes zero; equivalence or superiority is not established. The selective pipeline retained 5.3 active facts per project versus 151.9 for naive memory, and reconciled 15/24 change runs versus 0/24 under the frozen lexical rule.
+
+The primary failure was retaining prescribed synthetic validation splits. Full history had the highest overall session and project success; selective memory had the stronger token/store efficiency among context-preserving approaches, not the highest accuracy. This benchmark is small and uses one model; it is not clinical validation.
+
+Read the [frozen protocol and full interpretation](docs/EEG_MULTI_AGENT_EVALUATION.md), [complete aggregate report](results/eeg_final_report.md), [paired statistical output](results/eeg_final_stats.txt), [execution and validation ledger](results/eeg_final_execution.md), and [raw held-out records](results/eeg_final.jsonl). Initial network failures and the resumed run are disclosed in the ledger.
 
 ## Run locally
 
@@ -67,13 +88,13 @@ python -m scripts.make_eeg_figures
 
 The demos and benchmark require no API key. An internet connection is needed for the first embedding-model download. The pinned dependencies were tested on macOS; CI is configured to run the offline test suite on Python 3.12.
 
-For an optional live model run, copy `.env.example` to `.env`, set `ANTHROPIC_API_KEY` and, if needed, `AGENT_MODEL`, then run `python -m scripts.eeg_demo --live`. Live Claude usage incurs API charges and was not validated for this adaptation.
+For an optional live model run, copy `.env.example` to `.env`, set `ANTHROPIC_API_KEY` and, if needed, `AGENT_MODEL`, then run `python -m scripts.eeg_demo --live`. Direct Anthropic access can incur personal API charges. The held-out evaluation used the authorized TAMU Gateway instead; see the protocol for configuration and quota checks. The statistical and figure commands on saved records require no inference.
 
 ## Limitations
 
 - The retrieval set is small, synthetic and hand-labeled; it is not a held-out clinical dataset or a measure of seizure-detection performance.
 - The keyword baseline is simple token overlap, not BM25; latency reflects a tiny, warm store on one machine.
-- The scripted demo validates infrastructure and reconciliation paths, not live LLM reasoning, extraction accuracy or token savings.
+- The scripted demo validates infrastructure and reconciliation paths. The separate live held-out experiment evaluates synthetic decision consistency and model-token efficiency, not clinical correctness, general-purpose reasoning, or deployment at scale.
 - Source attribution and contradiction detection depend on model outputs and candidate retrieval. Missed similarities or incorrect judgments can still cause inconsistent memory; a deferred write may omit a valid decision.
 - Exact vector scanning is appropriate for a small store, not a demonstrated large-scale deployment. No patient data, actual EEG processing or literature database search is involved.
 
