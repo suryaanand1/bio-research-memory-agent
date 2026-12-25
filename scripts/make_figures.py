@@ -1,4 +1,5 @@
 """Draw the README charts from the logged test runs.   python -m scripts.make_figures"""
+import argparse
 import glob
 import os
 import numpy as np
@@ -6,7 +7,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
-from eval.report import load, unit_metrics
+from eval.report import load, unit_metrics, paired_ids
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "figures")
@@ -31,11 +32,13 @@ def frame(title, subtitle):
     return fig, ax
 
 
-def success(runs):
-    fig, ax = frame("Sessions with every decision right", "12 held-out scenarios, 3 runs each. Lines show 95% confidence intervals.")
+def success(runs, out=OUT, prefix=""):
+    ids = paired_ids(runs)
+    reps = len({r["rep"] for r in runs})
+    split = "held-out" if runs[0]["set"] == "test" else "development"
+    fig, ax = frame("Sessions with every decision right", f"{len(ids)} {split} scenarios, {reps} runs each. Lines show 95% confidence intervals.")
     fig.subplots_adjust(left=0.30, bottom=0.08)
     order = ["no_memory", "naive_memory", "full_context", "pipeline_memory"]
-    ids = sorted({r["scenario"] for r in runs})
     idx = np.random.default_rng(0).integers(0, len(ids), (10000, len(ids)))
     for y, m in enumerate(order):
         v = 100 * np.array([np.mean([unit_metrics(r)["session_success"] for r in runs
@@ -50,35 +53,36 @@ def success(runs):
     ax.set_xticks([])
     ax.spines["bottom"].set_visible(False)
     ax.spines["left"].set_visible(True)
-    fig.savefig(os.path.join(OUT, "session_success.png"))
+    fig.savefig(os.path.join(out, prefix + "session_success.png"))
 
 
-def tokens(runs):
-    fig, ax = frame("Memory pays off from session 4 onward", "Cumulative tokens per project, including the memory pipeline's own calls")
-    for m, dy in (("full_context", 9), ("pipeline_memory", -20)):
+def tokens(runs, out=OUT, prefix=""):
+    paired_ids(runs)
+    fig, ax = frame("Cumulative token use by session", "Mean per project, including the memory pipeline's own model calls")
+    for m in ("no_memory", "naive_memory", "full_context", "pipeline_memory"):
         per = [[sum(s[k][d] for k in ("agent_tokens", "pipeline_tokens") for d in ("in", "out")) for s in r["sessions"]]
                for r in runs if r["mode"] == m]
         y = np.cumsum(np.mean(per, axis=0))
         x = np.arange(1, len(y) + 1)
-        ax.plot(x, y, color=COLOR[m], lw=2, marker="o", ms=7, mec="white", mew=1.5, clip_on=False)
-        ax.annotate(NAME[m], (x[4], y[4]), xytext=(-12, dy), textcoords="offset points",
-                    ha="right" if m == "full_context" else "left", color=INK,
-                    bbox={"fc": "white", "ec": "none", "pad": 1.5})
-        ax.annotate(f"{y[-1]/1000:.1f}k", (x[-1], y[-1]), xytext=(0, 10), textcoords="offset points",
-                    ha="center", fontweight="bold")
-    ax.set_ylim(0, 88000)
-    ax.set_yticks(range(0, 80001, 20000))
-    ax.set_xlim(0.8, 6.2)
+        ax.plot(x, y, color=COLOR[m], lw=2, marker="o", ms=5, label=NAME[m])
+    ax.set_ylim(bottom=0)
     ax.set_xlabel("Session")
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v/1000:.0f}k" if v else "0"))
     ax.grid(axis="y", color=GRID, lw=0.8)
-    fig.savefig(os.path.join(OUT, "cumulative_tokens.png"))
+    ax.legend(loc="upper left", frameon=False, fontsize=9)
+    fig.savefig(os.path.join(out, prefix + "cumulative_tokens.png"))
 
 
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True)
-    runs = load(sorted(glob.glob(os.path.join(ROOT, "results", "test_*.jsonl"))))
-    success(runs)
-    tokens(runs)
-    print("wrote", OUT)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("paths", nargs="*", default=sorted(glob.glob(os.path.join(ROOT, "results", "test_*.jsonl"))))
+    parser.add_argument("--out-dir", default=OUT)
+    args = parser.parse_args()
+    runs = load(args.paths)
+    paired_ids(runs)
+    prefix = "" if runs[0].get("profile", "software") == "software" else "eeg_" + runs[0]["set"] + "_"
+    os.makedirs(args.out_dir, exist_ok=True)
+    success(runs, args.out_dir, prefix)
+    tokens(runs, args.out_dir, prefix)
+    print("wrote", args.out_dir)
 

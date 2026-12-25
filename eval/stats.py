@@ -2,20 +2,21 @@
 import sys
 from collections import defaultdict
 import numpy as np
-from eval.report import load, unit_metrics, MODES
+from eval.report import load, unit_metrics, MODES, paired_ids
 
 
 def main(paths):
     per = defaultdict(lambda: defaultdict(list))
     tok = defaultdict(lambda: [0, 0, 0])
-    for r in load(paths):
+    runs = load(paths)
+    ids = paired_ids(runs)
+    for r in runs:
         u = unit_metrics(r)
         u["precision"] = u["ret_cur"] / u["ret_n"] if u["ret_n"] else np.nan
         per[r["mode"]][r["scenario"]].append(u)
         for d in r["usage"].values():
             tok[r["mode"]][0] += d["in"]; tok[r["mode"]][1] += d["out"]
         tok[r["mode"]][2] += 1
-    ids = sorted(per[MODES[0]])
     idx = np.random.default_rng(0).integers(0, len(ids), (10000, len(ids)))
     vec = lambda m, k: np.array([np.mean([u[k] for u in per[m][i]]) for i in ids])
     ci = lambda x: f"[{np.percentile(x, 2.5):.3f}, {np.percentile(x, 97.5):.3f}]"

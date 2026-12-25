@@ -14,9 +14,36 @@ def load(paths):
     return runs
 
 
+def paired_ids(runs):
+    """Reject mixed or incomplete comparison blocks before paired analysis."""
+    if not runs:
+        raise ValueError("No runs")
+    configs = {(r.get("profile", "software"), r["set"], r.get("model", "legacy"), r.get("provider", "anthropic"), r.get("scoring_version", "legacy")) for r in runs}
+    if len(configs) != 1:
+        raise ValueError("Compare only one profile, split, model, provider, and scoring version at a time")
+    keys = [(r["scenario"], r["mode"], r["rep"]) for r in runs]
+    if len(set(keys)) != len(keys):
+        raise ValueError("Duplicate runs in comparison")
+    ids = sorted({r["scenario"] for r in runs})
+    reps = {r["rep"] for r in runs}
+    if runs[0].get("profile") == "eeg" and runs[0]["set"] == "test":
+        from eval.scenarios import make_scenarios
+        final_ids = {s["id"] for s in make_scenarios(profile="eeg") if s["set"] == "test"}
+        if set(ids) != final_ids:
+            raise ValueError("Final EEG comparison must include every held-out scenario")
+        if reps != {0, 1, 2}:
+            raise ValueError("Final EEG comparison requires all three planned repetitions")
+    if reps != set(range(len(reps))):
+        raise ValueError("Repetition indices must be contiguous from zero")
+    expected = {(i, m, rep) for i in ids for m in MODES for rep in reps}
+    if set(keys) != expected:
+        raise ValueError("Incomplete four-mode paired comparison; resume missing runs first")
+    return ids
+
+
 def unit_metrics(r):
     later = [s for s in r["sessions"] if s["session"] >= 2]
-    n_fields = 5 * len(later)
+    n_fields = sum(len(s["truth"]) for s in later)
     viol = sum(s["violations"] for s in later)
     tok = sum(d["in"] + d["out"] for d in r["usage"].values())
     agent_tok = r["usage"].get("agent", {"in": 0, "out": 0}); pipe_tok = r["usage"].get("pipeline", {"in": 0, "out": 0})

@@ -5,8 +5,8 @@ Each scenario is one project run over 6 sessions:
   session 2: new feature. In 'change' kinds one decision is CHANGED here. 'noise' adds decoys + restatements
   sessions 3-6: new features, decisions NOT repeated  -> the team must remember them
 """
-import copy
 import random
+from itertools import product
 from agents.fields import FIELDS, DISPLAY
 
 PROJECTS = ["habit tracker", "recipe sharing app", "invoice tool", "library catalogue", "gym booking app",
@@ -34,30 +34,45 @@ DECOY_T = "Priya suggested {v} for the {a} but we decided against it, so ignore 
 RESTATE_T = "Reminder: {s}"
 
 
-def make_scenarios(n_dev=8, n_test=12, n_sessions=6):
+def make_scenarios(n_dev=8, n_test=12, n_sessions=6, *, profile="software"):
+    if profile == "eeg":
+        from eval import eeg_cases as domain
+        fields, display = domain.FIELDS, domain.DISPLAY
+        projects, features, chatter = domain.PROJECTS, domain.FEATURES, domain.CHATTER
+        area_words, templates = domain.AREA_WORDS, domain.TEMPLATES
+        # Unique starting combinations across development and final cases.
+        combinations = list(product(*fields.values()))
+        initials = random.Random(27041).sample(combinations, n_dev + n_test)
+    elif profile == "software":
+        fields, display = FIELDS, DISPLAY
+        projects, features, chatter = PROJECTS, FEATURES, CHATTER
+        area_words, templates = AREA_WORDS, TEMPLATES
+    else:
+        raise ValueError(f"Unknown profile: {profile}")
     out = []
     for i in range(n_dev + n_test):
-        rng = random.Random(1000 + i)
+        rng = random.Random((27042 if profile == "eeg" else 1000) + i)
         kind = ["stable", "change", "change_noise"][i % 3]
         dset = "dev" if i < n_dev else "test"
-        truth = {f: rng.choice(v) for f, v in FIELDS.items()}
+        truth = (dict(zip(fields, initials[i])) if profile == "eeg"
+                 else {f: rng.choice(v) for f, v in fields.items()})
         initial = dict(truth)
         change = None
         if kind != "stable":
-            f = rng.choice(list(FIELDS))
-            new = rng.choice([x for x in FIELDS[f] if x != truth[f]])
+            f = rng.choice(list(fields))
+            new = rng.choice([x for x in fields[f] if x != truth[f]])
             change = {"field": f, "old": truth[f], "new": new, "session": 2}
-        project = rng.choice(PROJECTS)
-        feats = rng.sample(FEATURES, n_sessions)
+        project = rng.choice(projects)
+        feats = rng.sample(features, n_sessions)
 
         def decision_sentence(f, v):
-            return rng.choice(TEMPLATES[f]).format(v=DISPLAY[v])
+            return rng.choice(templates[f]).format(v=display[v])
 
         sentences = [decision_sentence(f, v) for f, v in initial.items()]
-        s1 = [f"We're starting a new {project}."] + sentences[:3] + [rng.choice(CHATTER)] + sentences[3:]
+        s1 = [f"We're starting a new {project}."] + sentences[:3] + [rng.choice(chatter)] + sentences[3:]
         if kind == "change_noise":
             s1.append(RESTATE_T.format(s=sentences[0]))
-        s1.append(f"First feature to build: {feats[0]}.")
+        s1.append((f"First task: {feats[0]}." if profile == "eeg" else f"First feature to build: {feats[0]}."))
         briefs = ["\n".join(s1)]
         truths = [dict(initial)]
         cur = dict(initial)
@@ -65,17 +80,17 @@ def make_scenarios(n_dev=8, n_test=12, n_sessions=6):
             lines = []
             if change and s == change["session"]:
                 cur[change["field"]] = change["new"]
-                lines.append(rng.choice(CHANGE_T).format(a=AREA_WORDS[change["field"]], v=DISPLAY[change["new"]]))
+                lines.append(rng.choice(CHANGE_T).format(a=area_words[change["field"]], v=display[change["new"]]))
             if kind == "change_noise" and s in (2, 3):
-                f = rng.choice([f for f in FIELDS if not (change and f == change["field"])])
-                bad = rng.choice([x for x in FIELDS[f] if x != cur[f]])
-                lines.append(DECOY_T.format(v=DISPLAY[bad], a=AREA_WORDS[f]))
-                lines.append(RESTATE_T.format(s=decision_sentence(f, cur[f])) if s == 2 else rng.choice(CHATTER))
-            lines.append(rng.choice(CHATTER))
-            lines.append(f"Next feature: {feats[s - 1]}.")
+                f = rng.choice([f for f in fields if not (change and f == change["field"])])
+                bad = rng.choice([x for x in fields[f] if x != cur[f]])
+                lines.append(DECOY_T.format(v=display[bad], a=area_words[f]))
+                lines.append(RESTATE_T.format(s=decision_sentence(f, cur[f])) if s == 2 else rng.choice(chatter))
+            lines.append(rng.choice(chatter))
+            lines.append((f"Next task: {feats[s - 1]}." if profile == "eeg" else f"Next feature: {feats[s - 1]}."))
             briefs.append("\n".join(lines))
             truths.append(dict(cur))
-        out.append({"id": f"s{i:02d}", "set": dset, "kind": kind, "change": change,
+        out.append({"id": f"{'eeg-' if profile == 'eeg' else ''}s{i:02d}", "set": dset, "kind": kind, "change": change,
                     "briefs": briefs, "truths": truths})
     return out
 

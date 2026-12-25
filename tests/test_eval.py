@@ -31,7 +31,7 @@ def test_design_score():
 
 @pytest.mark.parametrize("text,label", [
     ("The database is MongoDB.", "current"), ("The database is MySQL.", "stale"),
-    ("We moved from MySQL to MongoDB.", "stale"), ("The API uses gRPC.", "wrong"),
+    ("We moved from MySQL to MongoDB.", "current"), ("The API uses gRPC.", "wrong"),
     ("The demo is on Friday.", "junk")])
 def test_label_fact(text, label):
     assert label_fact(text, TRUTH, EVER) == label

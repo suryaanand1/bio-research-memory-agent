@@ -55,9 +55,9 @@ JUDGE_PROMPT = (
     "- unrelated: about a different area than every existing fact")
 
 
-def _extract(llm, transcript: str, strict: bool, strict_prompt: str = STRICT_PROMPT) -> list[dict]:
+def _extract(llm, transcript: str, strict: bool, strict_prompt: str = STRICT_PROMPT, lax_prompt: str = LAX_PROMPT) -> list[dict]:
     """Returns [{text, source}]. The naive baseline has no notion of source."""
-    resp = llm.create("pipeline", system=strict_prompt if strict else LAX_PROMPT,
+    resp = llm.create("pipeline", system=strict_prompt if strict else lax_prompt,
                       messages=[{"role": "user", "content": transcript}],
                       tools=[SOURCED_FACTS_TOOL if strict else FACTS_TOOL],
                       tool_choice={"type": "tool", "name": "submit_facts"}, max_tokens=1500)
@@ -79,9 +79,9 @@ class WriteStats:
     notes: list = field(default_factory=list)
 
 
-def naive_write(llm, memory, transcript: str, session: int) -> WriteStats:
+def naive_write(llm, memory, transcript: str, session: int, *, lax_prompt: str = LAX_PROMPT) -> WriteStats:
     st = WriteStats()
-    for f in _extract(llm, transcript, strict=False):
+    for f in _extract(llm, transcript, strict=False, lax_prompt=lax_prompt):
         st.extracted += 1
         memory.call("save_fact", text=f["text"], session=session)
         st.saved += 1
