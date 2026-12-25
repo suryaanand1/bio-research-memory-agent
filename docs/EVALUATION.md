@@ -1,6 +1,6 @@
-# Biomedical evaluation
+# Supporting biomedical validation
 
-Two complementary checks were run: a scripted multi-session EEG integration scenario and a local semantic retrieval microbenchmark. Neither involves real patient recordings or live LLM evaluation.
+Two complementary checks were run: a scripted multi-session EEG integration scenario and a local semantic retrieval microbenchmark. Neither involves real patient recordings or live LLM evaluation. For the separate 144-run live study, see the [held-out EEG evaluation](EEG_MULTI_AGENT_EVALUATION.md).
 
 ## Retrieval protocol
 
@@ -39,7 +39,7 @@ Recorded environment: Python 3.12.16, macOS arm64, FastEmbed 0.10.0, ONNX Runtim
 
 The original software compatibility demo and all three EEG sessions passed with real infrastructure and scripted model outputs. In the EEG scenario the first session saves five decisions; the second supersedes the F1 metric with balanced accuracy and skips a duplicate; the third blocks a conflicting agent split. The final store contains five active and one retired decision. No writes are deferred in this scripted scenario.
 
-The automated suite passes 32 tests, including cases for missing and ambiguous judgments, invalid comparison targets and transactional supersession. These tests use controlled inputs and do not establish live model accuracy.
+The final automated suite passes 49 tests, including cases for missing and ambiguous judgments, invalid comparison targets and transactional supersession. These tests use controlled inputs and do not establish live model accuracy.
 
 ## Reproduce
 
@@ -49,8 +49,7 @@ From the repository root after installing `requirements-dev.txt`:
 python -m pytest -q
 python -m scripts.demo
 python -m scripts.eeg_demo
-python -m eval.eeg_retrieval --out results/eeg_retrieval.json
-python -m scripts.make_eeg_figures
+python -m eval.eeg_retrieval --out /tmp/eeg_retrieval.json
 ```
 
-The first embedding run downloads the model. Retrieval timings will vary with hardware and runtime conditions. The original software-engineering experiments are preserved as [historical evaluation](inherited/EVALUATION.md), with their original logs in `results/test_*.jsonl`; they were not rerun or used as EEG results.
+The first embedding run downloads the model. Retrieval timings will vary with hardware and runtime conditions. The temporary output path preserves the recorded benchmark and its figure; the original figure-generation script is in `scripts/make_eeg_figures.py`. The original software-engineering experiments are preserved as [historical evaluation](inherited/EVALUATION.md), with their original logs in `results/test_*.jsonl`; they were not rerun or used as EEG results.
